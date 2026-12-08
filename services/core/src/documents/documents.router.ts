@@ -4,12 +4,17 @@ import {createDoc, deleteDoc, type Doc, getDoc, listDocs, updateDoc} from "./doc
 export const documentsRouter = Router();
 
 documentsRouter.get('/', (req, res) => {
-
-    return res.json(listDocs())
+    const search = req.query.search?.toString();
+    return res.json(listDocs(search))
 })
 
 documentsRouter.get('/:id', (req, res) => {
-    return res.json(getDoc(req.params.id))
+    const currentDoc = getDoc(req.params.id)
+
+    if (!currentDoc) {
+        return res.status(404).json({error: 'Not found'});
+    }
+    return res.json(currentDoc)
 })
 
 documentsRouter.post('/', (req, res) => {
@@ -25,7 +30,7 @@ documentsRouter.post('/', (req, res) => {
         return;
     }
 
-    if (typeof content !== "string") {
+    if (content !== undefined && typeof content !== "string") {
         res.status(400).send({message: 'Invalid content'});
         return;
     }
@@ -42,20 +47,25 @@ documentsRouter.patch('/:id', (req, res) => {
         return;
     }
     const {title, content} = body as Record<string, unknown>;
-    if (typeof title !== "string") {
+    if (title !== undefined && typeof title !== "string") {
         res.status(400).send({message: 'title must be a string'});
         return;
     }
 
-    if (typeof content !== "string") {
+    if (content !== undefined && typeof content !== "string") {
         res.status(400).send({message: 'Invalid content'});
         return;
     }
 
-    const editedDoc = updateDoc(req.params.id, body)
+    if (title?.trim().length === 0) {
+        res.status(400).send({message: 'title must be a non-empty string'});
+        return;
+    }
+
+    const editedDoc = updateDoc(req.params.id, {title, content})
 
     if (!editedDoc) {
-        res.status(404).send({message: 'Not Found'});
+        return res.status(404).send({message: 'Not Found'});
     }
 
     return res.status(200).send(editedDoc);
@@ -65,7 +75,8 @@ documentsRouter.delete('/:id', (req, res) => {
     const isDocumentDeleted = deleteDoc(req.params.id)
     if (!isDocumentDeleted) {
         res.status(404).send({message: 'Not Found'});
+        return
     }
-    return res.status(204)
+    return res.status(204).send(isDocumentDeleted)
 })
 
