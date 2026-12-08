@@ -9,18 +9,6 @@ app.use(requestLogger);
 
 app.use(express.json());
 
-app.get('/debug/async', async () => {
-    await new Promise((resolve) => setTimeout(resolve, 10));   // «сходили в базу»
-    throw new Error('Database is down');
-});
-
-app.get('/debug/crash', (req, res) => {
-    setTimeout(() => {
-        throw new Error('Thrown outside of the request');
-    }, 10);
-    res.json({ ok: true });
-});
-
 app.use('/documents', documentsRouter);
 
 const PORT = process.env.PORT || 3000;
