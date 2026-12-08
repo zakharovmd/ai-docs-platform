@@ -12,7 +12,7 @@ const docs = new Map<string, Doc>();
 
 export const listDocs = (search?: string | undefined): Doc[] => {
     if (search && typeof search === 'string') {
-        return [...docs.values()].filter(x => x.title.toLocaleLowerCase().includes(search))
+        return [...docs.values()].filter(x => x.title.toLocaleLowerCase().includes(search.toLowerCase()));
     }
     return [...docs.values()]
 }
@@ -37,17 +37,23 @@ export const createDoc = (title: string, content: string): Doc => {
 
 export const updateDoc = (id: string, changes: Partial<Pick<Doc, "title" | "content">>): Doc | undefined => {
     const currentDoc = docs.get(id)
+
+
     if (!currentDoc) {
         return undefined
     }
     docs.set(id, {
         ...currentDoc,
-        ...changes,
+        updatedAt: new Date().toISOString(),
+        title: changes.title ?? currentDoc.title,
+        content: changes.content ?? currentDoc.content,
     })
 
     return {
         ...currentDoc,
-        ...changes,
+        updatedAt: new Date().toISOString(),
+        title: changes.title ?? currentDoc.title,
+        content: changes.content ?? currentDoc.content,
     }
 }
 

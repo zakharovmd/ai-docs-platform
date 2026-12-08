@@ -17,7 +17,7 @@ app.use((req, res) => {
 });
 
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
-
+    console.log(err)
     res.status(500).send({message: 'Something went wrong'})
 })
 
