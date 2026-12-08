@@ -1,15 +1,15 @@
 # AI Docs Platform
 
-> 🚧 Активная разработка. Проект растёт поэтапно — история коммитов показывает путь от первого
-> REST API на Express до распределённой AI-системы в облаке.
+> 🚧 Under active development. The project grows step by step — the commit history shows the path
+> from a first REST API on Express to a distributed AI system in the cloud.
 
-Платформа для командной работы с документами: загрузка и разбор документов, полнотекстовый и
-семантический поиск, чат с цитированием источников и AI-агенты, которые исследуют базу знаний команды.
-Команды работают на платных тарифах с оплатой через Stripe.
+A platform for team work with documents: document upload and parsing, full-text and semantic
+search, chat with source citations, and AI agents that research the team's knowledge base.
+Teams work on paid plans with billing via Stripe.
 
-## Целевая архитектура
+## Target architecture
 ```
-          клиенты ──HTTPS──► nginx / Ingress
+          clients ──HTTPS──► nginx / Ingress
                                   │
                            ┌──────▼───────┐
                            │ API Gateway  │
@@ -24,74 +24,74 @@
    │ auth, RBAC, │         │             │       │             │
    │ billing     │         │             │       │             │
    └──────┬──────┘         └──────┬──────┘       └──────┬──────┘
-          │            Kafka (события)                  │
+          │              Kafka (events)                 │
           ▼                       ▼                     ▼
      PostgreSQL          Postgres + pgvector          Redis
-     S3 (файлы)            Elasticsearch
+     S3 (files)            Elasticsearch
 
-   Внешние сервисы: Stripe (платежи, вебхуки) · email-провайдер · LLM API
-   Наблюдаемость:   OpenTelemetry → Jaeger (трейсы) · Prometheus + Grafana (метрики)
-                    · ELK / Loki (логи) · Sentry (ошибки) · SLO и алерты
+   External services: Stripe (payments, webhooks) · email provider · LLM API
+   Observability:     OpenTelemetry → Jaeger (traces) · Prometheus + Grafana (metrics)
+                      · ELK / Loki (logs) · Sentry (errors) · SLOs and alerts
 ```
 
-## Стек
-| Слой | Технологии |
-|------|-----------|
-| Core-сервис | Node.js, TypeScript, NestJS, PostgreSQL, Redis, BullMQ |
-| AI-сервис | Python, FastAPI, SQLAlchemy, pgvector, LLM API |
-| Агенты | Python, LangGraph, tool calling, MCP, Temporal |
-| Поиск | Elasticsearch (полнотекстовый), гибридный поиск BM25 + векторы |
-| Интеграции | Stripe, вебхуки, email, S3 |
-| Межсервисное взаимодействие | Kafka, gRPC, GraphQL, Transactional Outbox, Saga |
-| Инфраструктура | Docker, nginx, GitHub Actions, Kubernetes, Terraform, AWS |
-| Наблюдаемость | OpenTelemetry, Jaeger, Prometheus, Grafana, ELK / Loki, Sentry |
+## Tech stack
+| Layer | Technologies |
+|-------|--------------|
+| Core service | Node.js, TypeScript, NestJS, PostgreSQL, Redis, BullMQ |
+| AI service | Python, FastAPI, SQLAlchemy, pgvector, LLM API |
+| Agents | Python, LangGraph, tool calling, MCP, Temporal |
+| Search | Elasticsearch (full-text), hybrid search BM25 + vectors |
+| Integrations | Stripe, webhooks, email, S3 |
+| Service communication | Kafka, gRPC, GraphQL, Transactional Outbox, Saga |
+| Infrastructure | Docker, nginx, GitHub Actions, Kubernetes, Terraform, AWS |
+| Observability | OpenTelemetry, Jaeger, Prometheus, Grafana, ELK / Loki, Sentry |
 
-## Этапы
-- [ ] REST API документов на Express
-- [ ] PostgreSQL, миграции, ORM
-- [ ] Core-сервис на NestJS
-- [ ] Аутентификация, роли, тесты
-- [ ] Кеширование, очереди, события в Kafka
-- [ ] Вебхуки, платные тарифы через Stripe, email-уведомления, хранение файлов в S3
-- [ ] Полнотекстовый поиск по документам в Elasticsearch
-- [ ] AI-сервис на FastAPI
-- [ ] Ingestion-пайплайн, гибридный поиск, RAG с цитатами, evals
-- [ ] AI-агенты, MCP-сервер, human-in-the-loop
-- [ ] GraphQL API и уведомления в реальном времени
+## Roadmap
+- [ ] Documents REST API on Express
+- [ ] PostgreSQL, migrations, ORM
+- [ ] Core service on NestJS
+- [ ] Authentication, roles, tests
+- [ ] Caching, queues, Kafka events
+- [ ] Webhooks, paid plans via Stripe, email notifications, file storage in S3
+- [ ] Full-text document search in Elasticsearch
+- [ ] AI service on FastAPI
+- [ ] Ingestion pipeline, hybrid search, RAG with citations, evals
+- [ ] AI agents, MCP server, human-in-the-loop
+- [ ] GraphQL API and real-time notifications
 - [ ] HTTPS, CI/CD
-- [ ] Мониторинг: централизованные логи, метрики и дашборды, распределённая трассировка, алерты и SLO
-- [ ] Микросервисы и event-driven интеграция
-- [ ] Kubernetes и деплой в AWS через Terraform
-- [ ] Фронтенд на Next.js
+- [ ] Monitoring: centralized logs, metrics and dashboards, distributed tracing, alerts and SLOs
+- [ ] Microservices and event-driven integration
+- [ ] Kubernetes and deployment to AWS with Terraform
+- [ ] Next.js frontend
 
-## Запуск (core-сервис)
+## Running the core service
 ```bash
 cd services/core
 npm install
 npm run dev          # http://localhost:3000
 ```
 
-| Метод | Путь | Описание |
-|-------|------|----------|
-| GET | /health | проверка работы |
-| GET | /documents?search= | список документов, поиск по заголовку |
-| GET | /documents/:id | один документ |
-| POST | /documents | создать `{ title, content? }` |
-| PATCH | /documents/:id | изменить `{ title?, content? }` |
-| DELETE | /documents/:id | удалить |
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | /health | health check |
+| GET | /documents?search= | list documents, search by title |
+| GET | /documents/:id | get a document |
+| POST | /documents | create `{ title, content? }` |
+| PATCH | /documents/:id | update `{ title?, content? }` |
+| DELETE | /documents/:id | delete |
 
-Формат ошибок для всех эндпоинтов:
+Error format for all endpoints:
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [{ "field": "title", "message": "..." }] } }
 ```
-| code | Статус |
+| code | Status |
 |------|--------|
 | `VALIDATION_ERROR` | 400 |
 | `INVALID_JSON` | 400 |
 | `NOT_FOUND` | 404 |
-| `INTERNAL_ERROR` | 500 |
+| `INTERNAL_SERVER_ERROR` | 500 |
 
-Каждый ответ содержит заголовок `X-Request-Id` — по нему запрос можно найти в логах.
+Every response carries an `X-Request-Id` header — use it to find the request in the logs.
 
-## Лицензия
+## License
 MIT
