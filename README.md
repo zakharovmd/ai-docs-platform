@@ -64,5 +64,21 @@
 - [ ] Kubernetes и деплой в AWS через Terraform
 - [ ] Фронтенд на Next.js
 
+## Запуск (core-сервис)
+```bash
+cd services/core
+npm install
+npm run dev          # http://localhost:3000
+```
+
+| Метод | Путь | Описание |
+|-------|------|----------|
+| GET | /health | проверка работы |
+| GET | /documents?search= | список документов, поиск по заголовку |
+| GET | /documents/:id | один документ |
+| POST | /documents | создать `{ title, content? }` |
+| PATCH | /documents/:id | изменить `{ title?, content? }` |
+| DELETE | /documents/:id | удалить |
+
 ## Лицензия
 MIT
