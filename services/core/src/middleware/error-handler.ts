@@ -1,6 +1,5 @@
 import {HttpError, NotFoundError} from "../errors.ts";
 import type {NextFunction, Response, Request} from "express";
-import {logger} from "../logger.ts";
 
 export function notFoundHandler(req: Request, res: Response, next: NextFunction) {
     next(new NotFoundError(`Route ${req.method} ${req.path}`));
