@@ -80,5 +80,18 @@ npm run dev          # http://localhost:3000
 | PATCH | /documents/:id | изменить `{ title?, content? }` |
 | DELETE | /documents/:id | удалить |
 
+Формат ошибок для всех эндпоинтов:
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [{ "field": "title", "message": "..." }] } }
+```
+| code | Статус |
+|------|--------|
+| `VALIDATION_ERROR` | 400 |
+| `INVALID_JSON` | 400 |
+| `NOT_FOUND` | 404 |
+| `INTERNAL_ERROR` | 500 |
+
+Каждый ответ содержит заголовок `X-Request-Id` — по нему запрос можно найти в логах.
+
 ## Лицензия
 MIT
