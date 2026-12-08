@@ -1,0 +1,34 @@
+export class HttpError extends Error {
+    readonly status: number;
+    readonly code: string
+    readonly details?: unknown;
+
+    constructor(status: number, code: string, message: string, details?: unknown) {
+        super(message);
+        this.name = 'HttpError';
+        this.status = status;
+        this.code = code;
+        this.details = details;
+    }
+}
+
+export class NotFoundError extends HttpError {
+
+    constructor(resource: string) {
+        const message = `${resource} not found`;
+        super(404, "NOT_FOUND", message);
+        this.name = 'NotFoundError';
+    }
+}
+
+export class ValidationError extends HttpError {
+
+    constructor(details: {
+                    field: string,
+                    message: string,
+                }[]
+    ) {
+        super(400, 'VALIDATION_ERROR', 'Request validation field', details);
+        this.name = 'ValidationError';
+    }
+}
