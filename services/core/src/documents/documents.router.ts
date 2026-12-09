@@ -1,55 +1,45 @@
 import {Router} from 'express';
-import {createDoc, deleteDoc, getDoc, listDocs, updateDoc} from "./documents.store.ts";
-import {NotFoundError} from "../errors.ts";
 import {parseBody} from "../validation.ts";
-import {createDocSchema, updateDocSchema} from "./documents.shemas.ts";
+import {createDocSchema, updateDocSchema} from "./documents.schemas.ts";
+import type {DocumentsService} from "./documents.service.ts";
 
-export const documentsRouter = Router();
 
-documentsRouter.get('/', (req, res) => {
-    const search = req.query.search?.toString();
-    return res.json(listDocs(search))
-})
+export function createDocumentsRouter(service: DocumentsService): Router {
+    const router = Router();
 
-documentsRouter.get('/:id', (req, res) => {
-    const currentDoc = getDoc(req.params.id)
+    router.get('/', (req, res) => {
+        let search: string | undefined = undefined;
+        if (typeof req.query.search === "string") {
+            search = req.query.search
+        }
+        return res.json(service.list(search))
+    })
 
-    if (!currentDoc) {
-        throw new NotFoundError('Document');
-    }
-    return res.json(currentDoc)
-})
+    router.get('/:id', (req, res) => {
+        return res.json(service.get(req.params.id))
+    })
 
-documentsRouter.post('/', (req, res) => {
-    const body: unknown = req.body;
+    router.post('/', (req, res) => {
+        const input = parseBody(createDocSchema, req.body);
+        const doc = service.create(input);
+        req.log.info({documentId: doc.id}, 'Document created');
+        res.status(201).json(doc);
+    });
 
-    const {title, content} = parseBody(createDocSchema, body)
-    const createdDoc = createDoc(title, content)
-    req.log.info({documentId: createdDoc.id}, 'Document created')
+    router.patch('/:id', (req, res) => {
+        const body: unknown = req.body;
+        const changedInput = parseBody(updateDocSchema, body);
+        return res.status(200).send(service.update(req.params.id, changedInput));
+    })
 
-    return res.status(201).json(createdDoc)
+    router.delete('/:id', (req, res) => {
+        service.remove(req.params.id)
+        return res.status(204).end()
+    })
 
-})
 
-documentsRouter.patch('/:id', (req, res) => {
-    const body: unknown = req.body;
+    return router;
+}
 
-    const {title, content} = parseBody(updateDocSchema, body)
 
-    const editedDoc = updateDoc(req.params.id, {title, content})
-
-    if (!editedDoc) {
-        throw new NotFoundError("Document")
-    }
-
-    return res.status(200).send(editedDoc);
-})
-
-documentsRouter.delete('/:id', (req, res) => {
-    const isDocumentDeleted = deleteDoc(req.params.id)
-    if (!isDocumentDeleted) {
-        throw new NotFoundError("Document")
-    }
-    return res.status(204).send(isDocumentDeleted)
-})
 
