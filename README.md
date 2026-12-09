@@ -93,5 +93,20 @@ Error format for all endpoints:
 
 Every response carries an `X-Request-Id` header — use it to find the request in the logs.
 
+### Configuration
+Copy `.env.example` to `.env`. All variables are validated on startup.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `3000` | HTTP port |
+| `NODE_ENV` | `development` | `development` \| `test` \| `production` |
+| `LOG_LEVEL` | `info` | pino log level |
+
+### Tests
+```bash
+npm test             # run once
+npm run test:watch   # re-run on file changes
+```
+
 ## License
 MIT
