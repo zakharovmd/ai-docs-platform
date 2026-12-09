@@ -1,7 +1,8 @@
 import {Router} from 'express';
-import {createDoc, deleteDoc, type Doc, getDoc, listDocs, updateDoc} from "./documents.store.ts";
+import {createDoc, deleteDoc, getDoc, listDocs, updateDoc} from "./documents.store.ts";
 import {NotFoundError} from "../errors.ts";
-import {parseCreateDoc, parseUpdateDoc} from "./documents.validation.ts";
+import {parseBody} from "../validation.ts";
+import {createDocSchema, updateDocSchema} from "./documents.shemas.ts";
 
 export const documentsRouter = Router();
 
@@ -22,7 +23,7 @@ documentsRouter.get('/:id', (req, res) => {
 documentsRouter.post('/', (req, res) => {
     const body: unknown = req.body;
 
-    const {title, content} = parseCreateDoc(body)
+    const {title, content} = parseBody(createDocSchema, body)
     const createdDoc = createDoc(title, content)
     req.log.info({documentId: createdDoc.id}, 'Document created')
 
@@ -33,7 +34,7 @@ documentsRouter.post('/', (req, res) => {
 documentsRouter.patch('/:id', (req, res) => {
     const body: unknown = req.body;
 
-    const {title, content} = parseUpdateDoc(body)
+    const {title, content} = parseBody(updateDocSchema, body)
 
     const editedDoc = updateDoc(req.params.id, {title, content})
 
