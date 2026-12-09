@@ -1,8 +1,9 @@
 import {pino} from 'pino';
+import {config} from "./config.ts";
 
 const isProduction = process.env.NODE_ENV === 'production';
 
 export const logger = pino({
-    level: process.env.LOG_LEVEL ?? 'info',
-    transport: isProduction ? undefined : {target: 'pino-pretty'},
+    level: config.LOG_LEVEL ?? 'info',
+    transport: config.NODE_ENV === 'development' ? {target: 'pino-pretty'} : undefined,
 });
