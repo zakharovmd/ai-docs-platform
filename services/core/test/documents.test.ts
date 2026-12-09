@@ -1,7 +1,7 @@
 import request from 'supertest';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {createApp} from '../src/app.ts';
-import {createInMemoryDocumentsRepository} from '../src/documents/documents.repository.ts';
+import {createInMemoryDocumentsRepository, type Doc} from '../src/documents/documents.repository.ts';
 import {createDocumentsService} from '../src/documents/documents.service.ts';
 
 let app: ReturnType<typeof createApp>;
@@ -25,6 +25,7 @@ describe('GET /documents', () => {
 
         const getItemWithQuery = await request(app).get('/documents?search=hello');
 
+        expect(getItemWithQuery.body.length === 1).toBe(true);
         expect(getItemWithQuery.body[0]).toMatchObject({title: 'Hello World'});
     })
 
