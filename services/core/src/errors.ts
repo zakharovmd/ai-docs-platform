@@ -32,3 +32,9 @@ export class ValidationError extends HttpError {
         this.name = 'ValidationError';
     }
 }
+
+export class IdempotencyKeyReusedError extends HttpError {
+    constructor() {
+        super(422, "IDEMPOTENCY_KEY_REUSED", 'Idempotency-Key was already used with a different request body');
+    }
+}

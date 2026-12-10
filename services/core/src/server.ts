@@ -3,10 +3,12 @@ import {createDocumentsService} from "./documents/documents.service.ts";
 import {createInMemoryDocumentsRepository} from "./documents/documents.repository.ts";
 import {logger} from "./logger.ts";
 import {config} from "./config.ts";
+import {createInMemoryIdempotencyStore} from "./idempotency/idempotency.store.ts";
 
 const documentsRepository = createInMemoryDocumentsRepository();
 const documentsService = createDocumentsService(documentsRepository);
-const app = createApp({documentsService, corsOrigins: config.CORS_ORIGINS});
+const idempotencyStore = createInMemoryIdempotencyStore()
+const app = createApp({documentsService, corsOrigins: config.CORS_ORIGINS, idempotencyStore});
 
 process.on('uncaughtException', (err) => {
     logger.fatal({err}, 'Uncaught exception');

@@ -2,9 +2,11 @@ import {Router} from 'express';
 import {parseBody} from "../validation.ts";
 import {createDocSchema, updateDocSchema} from "./documents.schemas.ts";
 import type {DocumentsService} from "./documents.service.ts";
+import type {IdempotencyStore} from "../idempotency/idempotency.store.ts";
+import {IdempotencyKeyReusedError} from "../errors.ts";
 
 
-export function createDocumentsRouter(service: DocumentsService): Router {
+export function createDocumentsRouter(service: DocumentsService, idempotencyStore: IdempotencyStore): Router {
     const router = Router();
 
     router.get('/', (req, res) => {
@@ -20,8 +22,26 @@ export function createDocumentsRouter(service: DocumentsService): Router {
     })
 
     router.post('/', (req, res) => {
+        const idempotencyKey = req.get('Idempotency-Key');
+        const fingerprint = JSON.stringify(req.body);
+
+        if (idempotencyKey !== undefined) {
+            const stored = idempotencyStore.get(idempotencyKey);
+            if (stored) {
+                if (stored.fingerprint !== fingerprint) {
+                    throw new IdempotencyKeyReusedError();
+                }
+                res.set('Idempotent-Replayed', 'true');
+                res.status(stored.status).json(stored.body);
+                return;
+            }
+        }
+
         const input = parseBody(createDocSchema, req.body);
         const doc = service.create(input);
+        if (idempotencyKey !== undefined) {
+            idempotencyStore.save(idempotencyKey, {fingerprint, status: 201, body: doc});
+        }
         req.log.info({documentId: doc.id}, 'Document created');
         res.status(201).json(doc);
     });

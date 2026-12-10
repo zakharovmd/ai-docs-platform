@@ -5,16 +5,18 @@ import {errorHandler, notFoundHandler} from "./middleware/error-handler.ts";
 import {createDocumentsRouter} from "./documents/documents.router.ts";
 import {addCacheControlMiddleware} from "./middleware/cache-control-middleware.ts";
 import cors from 'cors';
+import type {IdempotencyStore} from "./idempotency/idempotency.store.ts";
 
 export type AppDependencies = {
     documentsService: DocumentsService;
     corsOrigins: string[];
+    idempotencyStore: IdempotencyStore;
 };
 
 export function createApp(deps: AppDependencies) {
     const app = express();
     app.disable("x-powered-by");
-    const documentsRouter = createDocumentsRouter(deps.documentsService);
+    const documentsRouter = createDocumentsRouter(deps.documentsService, deps.idempotencyStore);
     app.use(requestLogger);
     app.use(cors({ origin: deps.corsOrigins, exposedHeaders: ['X-Request-Id', 'ETag'] }));
 
