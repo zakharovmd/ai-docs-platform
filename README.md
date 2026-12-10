@@ -89,9 +89,16 @@ Error format for all endpoints:
 | `VALIDATION_ERROR` | 400 |
 | `INVALID_JSON` | 400 |
 | `NOT_FOUND` | 404 |
+| `IDEMPOTENCY_KEY_REUSED` | 422 |
 | `INTERNAL_SERVER_ERROR` | 500 |
 
 Every response carries an `X-Request-Id` header — use it to find the request in the logs.
+
+### HTTP behaviour
+- `GET /documents/:id` returns an `ETag`; send it back in `If-None-Match` to get `304 Not Modified` when nothing changed.
+- `POST /documents` accepts an optional `Idempotency-Key` header. Repeating a request with the same key
+  returns the original response (marked with `Idempotent-Replayed: true`) instead of creating a duplicate;
+  reusing the key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`.
 
 ### Configuration
 Copy `.env.example` to `.env`. All variables are validated on startup.
@@ -101,6 +108,7 @@ Copy `.env.example` to `.env`. All variables are validated on startup.
 | `PORT` | `3000` | HTTP port |
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
 | `LOG_LEVEL` | `info` | pino log level |
+| `CORS_ORIGINS` | `http://localhost:5173` | comma-separated list of origins allowed to call the API from a browser |
 
 ### Tests
 ```bash
