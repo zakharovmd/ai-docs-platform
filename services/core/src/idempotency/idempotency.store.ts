@@ -1,4 +1,4 @@
-export type StoredResponse = { fingerprint: string; status: number; body: unknown };
+export type StoredResponse = { fingerprint: string; status: number; location: string; body: unknown };
 
 export interface IdempotencyStore {
     get(key: string): StoredResponse | undefined;

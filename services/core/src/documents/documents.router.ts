@@ -24,7 +24,6 @@ export function createDocumentsRouter(service: DocumentsService, idempotencyStor
     router.post('/', (req, res) => {
         const idempotencyKey = req.get('Idempotency-Key');
         const fingerprint = JSON.stringify(req.body);
-
         if (idempotencyKey !== undefined) {
             const stored = idempotencyStore.get(idempotencyKey);
             if (stored) {
@@ -32,18 +31,19 @@ export function createDocumentsRouter(service: DocumentsService, idempotencyStor
                     throw new IdempotencyKeyReusedError();
                 }
                 res.set('Idempotent-Replayed', 'true');
-                res.status(stored.status).json(stored.body);
+                res.location(stored.location).status(stored.status).json(stored.body);
                 return;
             }
         }
 
         const input = parseBody(createDocSchema, req.body);
         const doc = service.create(input);
+        const location = `${req.baseUrl}/${doc.id}`;
         if (idempotencyKey !== undefined) {
-            idempotencyStore.save(idempotencyKey, {fingerprint, status: 201, body: doc});
+            idempotencyStore.save(idempotencyKey, {fingerprint, status: 201, location, body: doc});
         }
         req.log.info({documentId: doc.id}, 'Document created');
-        res.status(201).json(doc);
+        res.location(location).status(201).json(doc);
     });
 
     router.patch('/:id', (req, res) => {
