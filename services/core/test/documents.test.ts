@@ -1,10 +1,8 @@
 import request from 'supertest';
 import {beforeEach, describe, expect, it} from 'vitest';
-import {createApp} from '../src/app.ts';
-import {createInMemoryDocumentsRepository, type Doc} from '../src/documents/documents.repository.ts';
-import {createDocumentsService} from '../src/documents/documents.service.ts';
+import {createTestApp} from "./helpers.ts";
 
-let app: ReturnType<typeof createApp>;
+let app: ReturnType<typeof createTestApp>;
 
 async function createDocument(body: object) {
     const res = await request(app).post('/documents').send(body);
@@ -13,8 +11,7 @@ async function createDocument(body: object) {
 }
 
 beforeEach(() => {
-    const repository = createInMemoryDocumentsRepository();
-    app = createApp({documentsService: createDocumentsService(repository)});
+    app = createTestApp();
 });
 
 
