@@ -10,6 +10,7 @@ export type AppDependencies = {
 
 export function createApp(deps: AppDependencies) {
     const app = express();
+    app.disable("x-powered-by");
     const documentsRouter = createDocumentsRouter(deps.documentsService);
     app.use(requestLogger);
 
