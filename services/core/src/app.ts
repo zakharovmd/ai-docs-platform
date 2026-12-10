@@ -4,9 +4,11 @@ import {requestLogger} from "./middleware/request-logger.ts";
 import {errorHandler, notFoundHandler} from "./middleware/error-handler.ts";
 import {createDocumentsRouter} from "./documents/documents.router.ts";
 import {addCacheControlMiddleware} from "./middleware/cache-control-middleware.ts";
+import cors from 'cors';
 
 export type AppDependencies = {
     documentsService: DocumentsService;
+    corsOrigins: string[];
 };
 
 export function createApp(deps: AppDependencies) {
@@ -14,6 +16,7 @@ export function createApp(deps: AppDependencies) {
     app.disable("x-powered-by");
     const documentsRouter = createDocumentsRouter(deps.documentsService);
     app.use(requestLogger);
+    app.use(cors({ origin: deps.corsOrigins, exposedHeaders: ['X-Request-Id', 'ETag'] }));
 
     app.use(express.json());
 

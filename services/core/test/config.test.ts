@@ -19,7 +19,12 @@ describe('env test', () => {
     })
 
     it('load PORT correctly', async () => {
+        expect(() => loadConfig({PORT: 'abc'})).toThrow(/PORT/)
+    })
 
-        expect(() => loadConfig({ PORT: 'abc' })).toThrow(/PORT/)
+    it('load CORS_ORIGIN correctly', async () => {
+        const config = loadConfig({CORS_ORIGINS: 'http://a.test, http://b.test,'})
+
+        expect(config.CORS_ORIGINS).toEqual(['http://a.test', 'http://b.test'])
     })
 })

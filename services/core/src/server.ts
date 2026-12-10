@@ -6,7 +6,7 @@ import {config} from "./config.ts";
 
 const documentsRepository = createInMemoryDocumentsRepository();
 const documentsService = createDocumentsService(documentsRepository);
-const app = createApp({documentsService});
+const app = createApp({documentsService, corsOrigins: config.CORS_ORIGINS});
 
 process.on('uncaughtException', (err) => {
     logger.fatal({err}, 'Uncaught exception');
