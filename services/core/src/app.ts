@@ -3,6 +3,7 @@ import type {DocumentsService} from "./documents/documents.service.ts";
 import {requestLogger} from "./middleware/request-logger.ts";
 import {errorHandler, notFoundHandler} from "./middleware/error-handler.ts";
 import {createDocumentsRouter} from "./documents/documents.router.ts";
+import {addCacheControlMiddleware} from "./middleware/cache-control-middleware.ts";
 
 export type AppDependencies = {
     documentsService: DocumentsService;
@@ -16,7 +17,7 @@ export function createApp(deps: AppDependencies) {
 
     app.use(express.json());
 
-    app.use('/documents', documentsRouter);
+    app.use('/documents', addCacheControlMiddleware, documentsRouter);
 
 
     app.get('/health', (req, res) => {
