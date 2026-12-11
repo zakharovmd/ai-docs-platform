@@ -5,7 +5,7 @@ import {createTestApp} from "./helpers.ts";
 let app: ReturnType<typeof createTestApp>;
 
 async function createDocument(body: object) {
-    const res = await request(app).post('/documents').send(body);
+    const res = await request(app).post('/v1/documents').send(body);
     expect(res.status).toBe(201);
     return res.body;
 }
@@ -15,26 +15,26 @@ beforeEach(() => {
 });
 
 
-describe('GET /documents', () => {
+describe('GET /v1/documents', () => {
     it('searching without register', async () => {
         const body_1 = await createDocument({title: 'Hello World'});
         const body_2 = await createDocument({title: 'Other'});
 
-        const getItemWithQuery = await request(app).get('/documents?search=hello');
+        const getItemWithQuery = await request(app).get('/v1/documents?search=hello');
 
         expect(getItemWithQuery.body.length === 1).toBe(true);
         expect(getItemWithQuery.body[0]).toMatchObject({title: 'Hello World'});
     })
 
     it('invalid ID', async () => {
-        const res = await request(app).get('/documents/123');
+        const res = await request(app).get('/v1/documents/123');
 
         expect(res.status).toBe(404)
         expect(res.body).toEqual({error: {code: 'NOT_FOUND', message: 'Document not found'}});
     })
 })
 
-describe('POST /documents', () => {
+describe('POST /v1/documents', () => {
     it('creates a document with trimmed title and default content', async () => {
         const body = await createDocument({title: '  First  '});
 
@@ -50,7 +50,7 @@ describe('POST /documents', () => {
     })
 
     it('invalid JSON', async () => {
-        const res = await request(app).post("/documents").set('Content-Type', 'application/json').send('{bad')
+        const res = await request(app).post("/v1/documents").set('Content-Type', 'application/json').send('{bad')
 
         expect(res.status).toBe(400)
         expect(res.body.error.code).toBe('INVALID_JSON');
@@ -59,7 +59,7 @@ describe('POST /documents', () => {
     })
 
     it('returns all validation errors at once', async () => {
-        const res = await request(app).post('/documents').send({title: '', content: 42});
+        const res = await request(app).post('/v1/documents').send({title: '', content: 42});
 
         expect(res.status).toBe(400);
         expect(res.body.error.code).toBe('VALIDATION_ERROR');
@@ -70,30 +70,30 @@ describe('POST /documents', () => {
     });
 })
 
-describe('PATCH /documents/', () => {
+describe('PATCH /v1/documents/', () => {
     it('change only sended fields', async () => {
         const body = await createDocument({title: 'Old', content: 'Body'});
-        const res = await request(app).patch(`/documents/${body.id}`).send({title: 'New'});
+        const res = await request(app).patch(`/v1/documents/${body.id}`).send({title: 'New'});
 
         expect(res.status).toBe(200)
         expect(res.body).toMatchObject({title: 'New', content: 'Body'});
     })
 
     it('change invalid document', async () => {
-        const res = await request(app).patch(`/documents/123`).send({title: 'New'});
+        const res = await request(app).patch(`/v1/documents/123`).send({title: 'New'});
 
         expect(res.status).toBe(404)
     })
 })
 
-describe('DELETE /documents/', () => {
+describe('DELETE /v1/documents/', () => {
     it('deletes a document', async () => {
         const body = await createDocument({title: 'Old', content: 'Body'});
-        const deleteDoc = await request(app).delete(`/documents/${body.id}`);
+        const deleteDoc = await request(app).delete(`/v1/documents/${body.id}`);
 
         expect(deleteDoc.status).toBe(204)
 
-        const res = await request(app).get(`/documents/${body.id}`);
+        const res = await request(app).get(`/v1/documents/${body.id}`);
 
         expect(res.status).toBe(404)
     })
@@ -101,7 +101,7 @@ describe('DELETE /documents/', () => {
 
 describe('request id', () => {
     it('request id equals', async () => {
-        const res = await request(app).get('/documents').set('X-Request-Id', 'trace-1')
+        const res = await request(app).get('/v1/documents').set('X-Request-Id', 'trace-1')
 
         expect(res.get('X-Request-Id')).toBe('trace-1')
     })

@@ -18,11 +18,11 @@ export function createApp(deps: AppDependencies) {
     app.disable("x-powered-by");
     const documentsRouter = createDocumentsRouter(deps.documentsService, deps.idempotencyStore);
     app.use(requestLogger);
-    app.use(cors({ origin: deps.corsOrigins, exposedHeaders: ['X-Request-Id', 'ETag'] }));
+    app.use(cors({origin: deps.corsOrigins, exposedHeaders: ['X-Request-Id', 'ETag']}));
 
     app.use(express.json());
 
-    app.use('/documents', addCacheControlMiddleware, documentsRouter);
+    app.use('v1/documents', addCacheControlMiddleware, documentsRouter);
 
 
     app.get('/health', (req, res) => {
