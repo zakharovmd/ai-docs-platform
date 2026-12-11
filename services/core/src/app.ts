@@ -5,6 +5,8 @@ import {errorHandler, notFoundHandler} from "./middleware/error-handler.ts";
 import {createDocumentsRouter} from "./documents/documents.router.ts";
 import {addCacheControlMiddleware} from "./middleware/cache-control-middleware.ts";
 import cors from 'cors';
+import swaggerUi from 'swagger-ui-express';
+import {openApiDocument} from "./openapi.ts";
 import type {IdempotencyStore} from "./idempotency/idempotency.store.ts";
 
 export type AppDependencies = {
@@ -28,6 +30,11 @@ export function createApp(deps: AppDependencies) {
     app.get('/health', (req, res) => {
         res.status(200).send({message: 'ok'})
     })
+
+    app.get('/openapi.json', (req, res) => {
+        res.json(openApiDocument);
+    });
+    app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
     app.use(notFoundHandler);
 
