@@ -1,9 +1,17 @@
 import {z} from 'zod';
 import {createDocSchema, listDocsQuerySchema, updateDocSchema} from './documents/documents.schemas.ts';
 
+// OpenAPI document of the core API, served as JSON at /openapi.json and as Swagger UI at /docs.
+//
+// Structure: openapi (format version) → info (about this API) → paths (endpoints)
+// → components (reusable parts referenced with $ref).
+// Data shapes are JSON Schema: type, properties, required, format, minLength, items, enum...
+
 // Request schemas come from zod: one source of truth for validation and documentation.
+// io: 'input' describes what the client sends, so fields with a default are optional.
 const toSchema = (schema: z.ZodType) => z.toJSONSchema(schema, {io: 'input'});
 
+// A parameter is anything except the body. `in` says where it is: path | query | header | cookie.
 // Every field of the query schema becomes one query parameter.
 const listQuery = toSchema(listDocsQuerySchema);
 const listParameters = Object.entries(listQuery.properties ?? {}).map(([name, schema]) => ({
@@ -15,13 +23,20 @@ const listParameters = Object.entries(listQuery.properties ?? {}).map(([name, sc
 
 const idParameter = {name: 'id', in: 'path', required: true, schema: {type: 'string', format: 'uuid'}};
 
+// $ref points to a part of this document, like an import: '#/components/schemas/Document'.
 const ref = (name: string) => ({$ref: `#/components/schemas/${name}`});
+// Body of a request or response: content type → schema of the body.
 const json = (schema: object) => ({content: {'application/json': {schema}}});
 const errorResponse = (description: string) => ({description, ...json(ref('Error'))});
 
 export const openApiDocument = {
+    // Version of the OpenAPI format, not of our API.
     openapi: '3.1.0',
+    // Name and version of our API: the header of Swagger UI.
     info: {title: 'AI Docs Platform: core API', version: '1.0.0'},
+    // Endpoints: path → HTTP method (lower case) → operation.
+    // An operation has summary, parameters, requestBody and responses keyed by status code.
+    // Path parameters are written as {id}, not :id as in Express.
     paths: {
         '/v1/documents': {
             get: {
@@ -43,6 +58,7 @@ export const openApiDocument = {
                 }],
                 requestBody: {required: true, ...json(ref('CreateDocument'))},
                 responses: {
+                    // Every response needs a description; headers and content are optional.
                     201: {
                         description: 'Created',
                         headers: {Location: {description: 'URL of the new document', schema: {type: 'string'}}},
@@ -76,14 +92,17 @@ export const openApiDocument = {
                 summary: 'Delete a document',
                 parameters: [idParameter],
                 responses: {
-                    204: {description: 'Deleted'},
+                    204: {description: 'Deleted'}, // no content: the response has no body
                     404: errorResponse('Not found'),
                 },
             },
         },
     },
+    // Reusable parts. Schemas are described once and referenced with $ref.
+    // Parameters, responses and security schemes (auth) can live here too.
     components: {
         schemas: {
+            // Written by hand: a document is a TS type, there is no zod schema for responses.
             Document: {
                 type: 'object',
                 required: ['id', 'title', 'content', 'createdAt', 'updatedAt'],
@@ -100,9 +119,11 @@ export const openApiDocument = {
                 required: ['data', 'nextCursor'],
                 properties: {
                     data: {type: 'array', items: ref('Document')},
+                    // OpenAPI 3.1: a list of types means "string or null".
                     nextCursor: {type: ['string', 'null'], description: 'Pass as `cursor` to get the next page; null on the last page'},
                 },
             },
+            // Generated from zod: add a rule to the schema and it appears here.
             CreateDocument: toSchema(createDocSchema),
             UpdateDocument: toSchema(updateDocSchema),
             Error: {
