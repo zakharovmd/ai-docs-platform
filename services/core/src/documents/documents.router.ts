@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {parseBody} from "../validation.ts";
-import {createDocSchema, updateDocSchema} from "./documents.schemas.ts";
+import {createDocSchema, listDocsQuerySchema, updateDocSchema} from "./documents.schemas.ts";
 import type {DocumentsService} from "./documents.service.ts";
 import type {IdempotencyStore} from "../idempotency/idempotency.store.ts";
 import {IdempotencyKeyReusedError} from "../errors.ts";
@@ -10,11 +10,8 @@ export function createDocumentsRouter(service: DocumentsService, idempotencyStor
     const router = Router();
 
     router.get('/', (req, res) => {
-        let search: string | undefined = undefined;
-        if (typeof req.query.search === "string") {
-            search = req.query.search
-        }
-        return res.json(service.list(search))
+        const payload = parseBody(listDocsQuerySchema, req.query)
+        return res.json(service.list(payload))
     })
 
     router.get('/:id', (req, res) => {

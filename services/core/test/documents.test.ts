@@ -22,8 +22,8 @@ describe('GET /v1/documents', () => {
 
         const getItemWithQuery = await request(app).get('/v1/documents?search=hello');
 
-        expect(getItemWithQuery.body.length === 1).toBe(true);
-        expect(getItemWithQuery.body[0]).toMatchObject({title: 'Hello World'});
+        expect(getItemWithQuery.body.data.length === 1).toBe(true);
+        expect(getItemWithQuery.body.data[0]).toMatchObject({title: 'Hello World'});
     })
 
     it('invalid ID', async () => {
