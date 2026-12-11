@@ -7,6 +7,14 @@ const documentFields = z.object(
         )
     });
 
+export const listDocsQuerySchema = z.object(
+    {
+        search: z.string({error: 'must be a string'}).optional(),
+        limit: z.coerce.number().int().min(1).max(100).default(20),
+        cursor: z.string({error: 'must be a string'}).optional(),
+    },
+)
+
 export const createDocSchema = documentFields.extend({
     content: documentFields.shape.content.default(''),
 });
@@ -14,3 +22,4 @@ export const updateDocSchema = documentFields.partial();
 
 export type CreateDocInput = z.infer<typeof createDocSchema>;
 export type UpdateDocInput = z.infer<typeof updateDocSchema>;
+export type ListDocsQuery = z.infer<typeof listDocsQuerySchema>;

@@ -1,3 +1,4 @@
+import {compareByCreation, type Cursor} from "./cursor.ts";
 
 export type Doc = {
     id: string;
@@ -9,7 +10,7 @@ export type Doc = {
 
 
 export interface DocumentsRepository {
-    findAll(search?: string): Doc[];
+    findAll(options: { search?: string; limit: number; after?: Cursor }): Doc[];
 
     findById(id: string): Doc | undefined;
 
@@ -22,11 +23,17 @@ export function createInMemoryDocumentsRepository(): DocumentsRepository {
     const docs = new Map<string, Doc>();
 
     return {
-        findAll(search) {
-            if (search && typeof search === 'string') {
-                return [...docs.values()].filter(x => x.title.toLocaleLowerCase().includes(search.toLowerCase()));
+        findAll(options) {
+            let items = [...docs.values()].sort(compareByCreation);
+            if (options.after) {
+                const cursorPoint = options.after;
+                items = items.filter(it => compareByCreation(it, cursorPoint) > 0)
             }
-            return [...docs.values()]
+            if (options.search !== undefined && typeof options.search === 'string') {
+                const search = options.search;
+                return items.filter(x => x.title.toLocaleLowerCase().includes(search.toLowerCase())).slice(0, options.limit);
+            }
+            return items.slice(0, options.limit);
         },
         findById(id) {
             return docs.get(id)
