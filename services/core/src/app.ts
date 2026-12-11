@@ -22,7 +22,7 @@ export function createApp(deps: AppDependencies) {
 
     app.use(express.json());
 
-    app.use('v1/documents', addCacheControlMiddleware, documentsRouter);
+    app.use('/v1/documents', addCacheControlMiddleware, documentsRouter);
 
 
     app.get('/health', (req, res) => {
