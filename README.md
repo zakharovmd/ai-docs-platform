@@ -74,11 +74,21 @@ npm run dev          # http://localhost:3000
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | /health | health check |
-| GET | /documents?search= | list documents, search by title |
-| GET | /documents/:id | get a document |
-| POST | /documents | create `{ title, content? }` |
-| PATCH | /documents/:id | update `{ title?, content? }` |
-| DELETE | /documents/:id | delete |
+| GET | /v1/documents?search=&limit=&cursor= | list documents, newest last; cursor pagination |
+| GET | /v1/documents/:id | get a document |
+| POST | /v1/documents | create `{ title, content? }` |
+| PATCH | /v1/documents/:id | update `{ title?, content? }` |
+| DELETE | /v1/documents/:id | delete |
+
+Interactive API docs: http://localhost:3000/docs (OpenAPI document: `/openapi.json`).
+
+### Pagination
+`GET /v1/documents` returns `{ "data": [...], "nextCursor": "..." }`. Pass `nextCursor` as `cursor`
+to get the next page; `nextCursor` is `null` on the last page. `limit` is 1–100, default 20.
+Cursors are opaque: do not parse them.
+
+### Versioning
+The API is versioned in the path (`/v1`). Breaking changes go to a new major version.
 
 Error format for all endpoints:
 ```json
@@ -95,8 +105,9 @@ Error format for all endpoints:
 Every response carries an `X-Request-Id` header — use it to find the request in the logs.
 
 ### HTTP behaviour
-- `GET /documents/:id` returns an `ETag`; send it back in `If-None-Match` to get `304 Not Modified` when nothing changed.
-- `POST /documents` accepts an optional `Idempotency-Key` header. Repeating a request with the same key
+- `GET /v1/documents/:id` returns an `ETag`; send it back in `If-None-Match` to get `304 Not Modified` when nothing changed.
+- `POST /v1/documents` returns `Location` with the URL of the new document.
+- `POST /v1/documents` accepts an optional `Idempotency-Key` header. Repeating a request with the same key
   returns the original response (marked with `Idempotent-Replayed: true`) instead of creating a duplicate;
   reusing the key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`.
 
