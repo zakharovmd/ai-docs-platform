@@ -92,6 +92,7 @@ export const openApiDocument = {
             },
             delete: {
                 summary: 'Delete a document',
+                description: 'Also deletes the attached file.',
                 parameters: [idParameter],
                 responses: {
                     204: {description: 'Deleted'}, // no content: the response has no body
@@ -107,6 +108,49 @@ export const openApiDocument = {
                 responses: {
                     200: {description: 'The archived document', ...json(ref('Document'))},
                     404: errorResponse('Not found'),
+                },
+            },
+        },
+        '/v1/documents/{id}/file': {
+            put: {
+                summary: 'Attach a file to a document',
+                description: 'One file per document: a new upload replaces the previous one. '
+                    + 'PDF, TXT or Markdown; the content must match the extension. '
+                    + 'The size limit is set by MAX_FILE_SIZE_BYTES (10 MB by default).',
+                parameters: [idParameter],
+                requestBody: {
+                    required: true,
+                    content: {
+                        'multipart/form-data': {
+                            schema: {
+                                type: 'object',
+                                required: ['file'],
+                                properties: {file: {type: 'string', format: 'binary'}},
+                            },
+                        },
+                    },
+                },
+                responses: {
+                    200: {description: 'The attached file', ...json(ref('DocumentFile'))},
+                    400: errorResponse('No file in the `file` field'),
+                    404: errorResponse('Document not found'),
+                    409: errorResponse('Document is archived (DOCUMENT_ARCHIVED)'),
+                    413: errorResponse('File is too large (FILE_TOO_LARGE)'),
+                    415: errorResponse('Not a PDF, TXT or Markdown file, or the content does not match the extension (UNSUPPORTED_FILE_TYPE)'),
+                },
+            },
+            get: {
+                summary: 'Download the attached file',
+                description: 'Sent as an attachment under its original name (Content-Disposition, UTF-8 safe).',
+                parameters: [idParameter],
+                responses: {
+                    200: {
+                        description: 'The file',
+                        headers: {'Content-Disposition': {description: 'attachment with the original file name', schema: {type: 'string'}}},
+                        content: Object.fromEntries(['application/pdf', 'text/plain', 'text/markdown']
+                            .map((type) => [type, {schema: {type: 'string', format: 'binary'}}])),
+                    },
+                    404: errorResponse('Document or file not found'),
                 },
             },
         },
@@ -126,6 +170,16 @@ export const openApiDocument = {
                     createdAt: {type: 'string', format: 'date-time'},
                     updatedAt: {type: 'string', format: 'date-time'},
                     archivedAt: {type: ['string', 'null'], format: 'date-time', description: 'When the document was archived; null if it is not archived'},
+                },
+            },
+            DocumentFile: {
+                type: 'object',
+                required: ['name', 'size', 'contentType', 'uploadedAt'],
+                properties: {
+                    name: {type: 'string', description: 'Original file name'},
+                    size: {type: 'integer', description: 'Size in bytes'},
+                    contentType: {type: 'string', examples: ['application/pdf']},
+                    uploadedAt: {type: 'string', format: 'date-time'},
                 },
             },
             DocumentPage: {

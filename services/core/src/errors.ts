@@ -45,3 +45,17 @@ export class IdempotencyKeyReusedError extends HttpError {
         super(422, "IDEMPOTENCY_KEY_REUSED", 'Idempotency-Key was already used with a different request body');
     }
 }
+
+export class PayloadTooLargeError extends HttpError {
+    constructor(maxBytes: number) {
+        super(413, 'FILE_TOO_LARGE', `File is larger than ${maxBytes} bytes`);
+        this.name = 'PayloadTooLargeError';
+    }
+}
+
+export class UnsupportedMediaTypeError extends HttpError {
+    constructor(message: string) {
+        super(415, 'UNSUPPORTED_FILE_TYPE', message);
+        this.name = 'UnsupportedMediaTypeError';
+    }
+}

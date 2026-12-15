@@ -3,8 +3,21 @@ import type {CreateDocInput, ListDocsQuery, UpdateDocInput} from "./documents.sc
 import {ConflictError, NotFoundError} from "../errors.ts";
 import {randomUUID} from "node:crypto";
 import {type Cursor, decodeCursor, encodeCursor} from "./cursor.ts";
+import type {DocumentFileMeta, DocumentFilesRepository} from "./document-files.repository.ts";
+import {detectFileType} from "./file-type.ts";
 
-export function createDocumentsService(repository: DocumentsRepository) {
+// What the API returns about an attached file: the on-disk id stays internal.
+export type DocumentFileInfo = Omit<DocumentFileMeta, 'id'>;
+
+const toFileInfo = ({id: _id, ...info}: DocumentFileMeta): DocumentFileInfo => info;
+
+const assertNotArchived = (doc: Doc): void => {
+    if (doc.archivedAt !== null) {
+        throw new ConflictError('DOCUMENT_ARCHIVED', 'Archived document cannot be modified')
+    }
+}
+
+export function createDocumentsService(repository: DocumentsRepository, filesRepository: DocumentFilesRepository) {
     const get = (id: string): Doc => {
         const currentDocument = repository.findById(id);
         if (!currentDocument) {
@@ -64,9 +77,7 @@ export function createDocumentsService(repository: DocumentsRepository) {
         },
         update(id: string, changes: UpdateDocInput): Doc {
             const currentDocument = get(id)
-            if (currentDocument.archivedAt !== null) {
-                throw new ConflictError('DOCUMENT_ARCHIVED', 'Archived document cannot be modified')
-            }
+            assertNotArchived(currentDocument)
             const currentDate = new Date().toISOString()
 
             const changedDocument = {
@@ -78,11 +89,28 @@ export function createDocumentsService(repository: DocumentsRepository) {
             repository.save(changedDocument)
             return changedDocument
         },
-        remove(id: string): void {
+        // Replaces the document's file; checks the bytes match the extension before anything is stored.
+        async attachFile(id: string, file: { name: string; data: Buffer }): Promise<DocumentFileInfo> {
+            assertNotArchived(get(id))
+            const contentType = detectFileType(file.name, file.data)
+            const meta = await filesRepository.save(id, {name: file.name, contentType, data: file.data})
+            return toFileInfo(meta)
+        },
+        async getFile(id: string): Promise<DocumentFileInfo & { data: Buffer }> {
+            get(id)
+            const meta = filesRepository.find(id)
+            const data = await filesRepository.read(id)
+            if (!meta || !data) {
+                throw new NotFoundError('File');
+            }
+            return {...toFileInfo(meta), data}
+        },
+        async remove(id: string): Promise<void> {
             const isDeletedSuccess = repository.delete(id);
             if (!isDeletedSuccess) {
                 throw new NotFoundError('Document');
             }
+            await filesRepository.delete(id);
         },
     };
 }

@@ -4,6 +4,9 @@ dist/
 coverage/
 *.log
 
+# Uploaded files (services/core FILES_DIR)
+data/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -79,7 +79,9 @@ npm run dev          # http://localhost:3000
 | POST | /v1/documents | create `{ title, content? }` |
 | PATCH | /v1/documents/:id | update `{ title?, content? }` |
 | POST | /v1/documents/:id/archive | archive a document (idempotent; archived documents are read-only) |
-| DELETE | /v1/documents/:id | delete |
+| PUT | /v1/documents/:id/file | attach a file (multipart, field `file`; PDF, TXT or Markdown); replaces the previous one |
+| GET | /v1/documents/:id/file | download the attached file under its original name |
+| DELETE | /v1/documents/:id | delete (with its file) |
 
 Interactive API docs: http://localhost:3000/docs (OpenAPI document: `/openapi.json`).
 
@@ -101,6 +103,8 @@ Error format for all endpoints:
 | `INVALID_JSON` | 400 |
 | `NOT_FOUND` | 404 |
 | `DOCUMENT_ARCHIVED` | 409 |
+| `FILE_TOO_LARGE` | 413 |
+| `UNSUPPORTED_FILE_TYPE` | 415 |
 | `IDEMPOTENCY_KEY_REUSED` | 422 |
 | `INTERNAL_SERVER_ERROR` | 500 |
 
@@ -112,6 +116,8 @@ Every response carries an `X-Request-Id` header — use it to find the request i
 - `POST /v1/documents` accepts an optional `Idempotency-Key` header. Repeating a request with the same key
   returns the original response (marked with `Idempotent-Replayed: true`) instead of creating a duplicate;
   reusing the key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`.
+- `PUT /v1/documents/:id/file` checks the bytes, not only the name: a `.pdf` must start with `%PDF-`, a `.txt`/`.md`
+  must be UTF-8 text. Archived documents reject uploads with `409 DOCUMENT_ARCHIVED`.
 
 ### Configuration
 Copy `.env.example` to `.env`. All variables are validated on startup.
@@ -122,6 +128,8 @@ Copy `.env.example` to `.env`. All variables are validated on startup.
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
 | `LOG_LEVEL` | `info` | pino log level |
 | `CORS_ORIGINS` | `http://localhost:5173` | comma-separated list of origins allowed to call the API from a browser |
+| `MAX_FILE_SIZE_BYTES` | `10485760` | maximum size of an attached file (10 MB) |
+| `FILES_DIR` | `./data/files` | where attached files are stored, one file per document, named by a generated id |
 
 ### Tests
 ```bash

@@ -9,6 +9,7 @@ describe('env test', () => {
             NODE_ENV: "development",
             PORT: 3000,
             LOG_LEVEL: "info",
+            MAX_FILE_SIZE_BYTES: 10 * 1024 * 1024,
         })
     })
 

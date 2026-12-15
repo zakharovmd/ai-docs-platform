@@ -4,11 +4,18 @@ import {createInMemoryDocumentsRepository} from "./documents/documents.repositor
 import {logger} from "./logger.ts";
 import {config} from "./config.ts";
 import {createInMemoryIdempotencyStore} from "./idempotency/idempotency.store.ts";
+import {createDiskDocumentFilesRepository} from "./documents/document-files.repository.ts";
 
 const documentsRepository = createInMemoryDocumentsRepository();
-const documentsService = createDocumentsService(documentsRepository);
+const documentFilesRepository = createDiskDocumentFilesRepository(config.FILES_DIR);
+const documentsService = createDocumentsService(documentsRepository, documentFilesRepository);
 const idempotencyStore = createInMemoryIdempotencyStore()
-const app = createApp({documentsService, corsOrigins: config.CORS_ORIGINS, idempotencyStore});
+const app = createApp({
+    documentsService,
+    corsOrigins: config.CORS_ORIGINS,
+    idempotencyStore,
+    maxFileSizeBytes: config.MAX_FILE_SIZE_BYTES,
+});
 
 process.on('uncaughtException', (err) => {
     logger.fatal({err}, 'Uncaught exception');
