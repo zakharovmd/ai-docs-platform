@@ -1,6 +1,6 @@
 # AGENTS.md
 
-AI Docs Platform: a team document platform built step by step; today only `services/core` exists, an Express 5 + TypeScript REST API for documents with in-memory storage.
+AI Docs Platform: a team document platform built step by step; today only `services/core` exists, an Express 5 + TypeScript REST API for documents with in-memory storage; attached files are stored on disk in `FILES_DIR`.
 
 ## Commands (run from `services/core`)
 
@@ -14,7 +14,7 @@ npm run typecheck    # tsc, no emit
 
 - `*.router.ts`: HTTP only (parse request, set status and headers, call the service).
 - `*.service.ts`: business logic; throws typed errors.
-- `*.repository.ts`: data access behind an interface; currently an in-memory implementation.
+- `*.repository.ts`: data access behind an interface; documents in memory, file bytes on disk (`document-files.repository.ts`).
 
 ## Errors
 
@@ -32,7 +32,7 @@ Query params arrive as strings: use `z.coerce.number()` for numbers and `z.strin
 
 ## Tests
 
-Vitest + supertest in `services/core/test/`, against an app from `createTestApp()` (`test/helpers.ts`), created fresh in `beforeEach`. Run one file with `npx vitest run test/documents.test.ts`, one test with `npx vitest run -t "<name>"`. Write a test only when it checks new behaviour.
+Vitest + supertest in `services/core/test/`, against an app from `createTestApp()` (`test/helpers.ts`), created fresh in `beforeEach`. Tests that upload files pass `createTestApp({ filesDir })` with a temporary directory from `mkdtemp`, so nothing is written to `./data`. Run one file with `npx vitest run test/documents.test.ts`, one test with `npx vitest run -t "<name>"`. Write a test only when it checks new behaviour.
 
 ## Rules
 
