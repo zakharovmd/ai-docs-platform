@@ -3,11 +3,17 @@ import {parseBody} from "../validation.ts";
 import {createDocSchema, listDocsQuerySchema, updateDocSchema} from "./documents.schemas.ts";
 import type {DocumentsService} from "./documents.service.ts";
 import type {IdempotencyStore} from "../idempotency/idempotency.store.ts";
-import {IdempotencyKeyReusedError} from "../errors.ts";
+import {IdempotencyKeyReusedError, ValidationError} from "../errors.ts";
+import {createFileUpload} from "../middleware/file-upload.ts";
 
 
-export function createDocumentsRouter(service: DocumentsService, idempotencyStore: IdempotencyStore): Router {
+export function createDocumentsRouter(
+    service: DocumentsService,
+    idempotencyStore: IdempotencyStore,
+    maxFileSizeBytes: number,
+): Router {
     const router = Router();
+    const fileUpload = createFileUpload(maxFileSizeBytes);
 
     router.get('/', (req, res) => {
         const payload = parseBody(listDocsQuerySchema, req.query)
@@ -53,9 +59,25 @@ export function createDocumentsRouter(service: DocumentsService, idempotencyStor
         return res.status(200).json(service.archive(req.params.id))
     })
 
-    router.delete('/:id', (req, res) => {
-        service.remove(req.params.id)
-        return res.status(204).end()
+    router.put('/:id/file', fileUpload, async (req, res) => {
+        if (!req.file) {
+            throw new ValidationError([{field: 'file', message: 'is required'}]);
+        }
+        const file = await service.attachFile(req.params.id, {name: req.file.originalname, data: req.file.buffer});
+        req.log.info({documentId: req.params.id, size: file.size}, 'File attached');
+        res.status(200).json(file);
+    })
+
+    router.get('/:id/file', async (req, res) => {
+        const file = await service.getFile(req.params.id);
+        res.attachment(file.name);
+        res.set({'Content-Type': file.contentType, 'X-Content-Type-Options': 'nosniff'});
+        res.status(200).send(file.data);
+    })
+
+    router.delete('/:id', async (req, res) => {
+        await service.remove(req.params.id)
+        res.status(204).end()
     })
 
 

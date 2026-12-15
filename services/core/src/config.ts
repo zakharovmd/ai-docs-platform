@@ -7,6 +7,8 @@ const envSchema = z.object({
     CORS_ORIGINS: z.string().default('http://localhost:5173')
         .transform((value) => value.split(',')
             .map((origin) => origin.trim()).filter((origin) => origin !== '')),
+    MAX_FILE_SIZE_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
+    FILES_DIR: z.string().min(1).default('./data/files'),
 });
 
 export type Config = z.infer<typeof envSchema>;

@@ -13,14 +13,15 @@ export type AppDependencies = {
     documentsService: DocumentsService;
     corsOrigins: string[];
     idempotencyStore: IdempotencyStore;
+    maxFileSizeBytes: number;
 };
 
 export function createApp(deps: AppDependencies) {
     const app = express();
     app.disable("x-powered-by");
-    const documentsRouter = createDocumentsRouter(deps.documentsService, deps.idempotencyStore);
+    const documentsRouter = createDocumentsRouter(deps.documentsService, deps.idempotencyStore, deps.maxFileSizeBytes);
     app.use(requestLogger);
-    app.use(cors({origin: deps.corsOrigins, exposedHeaders: ['X-Request-Id', 'ETag']}));
+    app.use(cors({origin: deps.corsOrigins, exposedHeaders: ['X-Request-Id', 'ETag', 'Content-Disposition']}));
 
     app.use(express.json());
 
