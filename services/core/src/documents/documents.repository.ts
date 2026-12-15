@@ -6,11 +6,14 @@ export type Doc = {
     content: string;
     createdAt: string;
     updatedAt: string;
+    // ISO date of archiving; null for documents that are not archived.
+    archivedAt: string | null;
 };
 
 
 export interface DocumentsRepository {
-    findAll(options: { search?: string; limit: number; after?: Cursor }): Doc[];
+    // Returns only archived documents when `archived` is true, only non-archived ones otherwise.
+    findAll(options: { search?: string; limit: number; after?: Cursor; archived: boolean }): Doc[];
 
     findById(id: string): Doc | undefined;
 
@@ -24,7 +27,10 @@ export function createInMemoryDocumentsRepository(): DocumentsRepository {
 
     return {
         findAll(options) {
-            let items = [...docs.values()].sort(compareByCreation);
+            // Filter by archive state before the limit, so a page is never cut short by hidden documents.
+            let items = [...docs.values()]
+                .filter(it => options.archived ? it.archivedAt !== null : it.archivedAt === null)
+                .sort(compareByCreation);
             if (options.after) {
                 const cursorPoint = options.after;
                 items = items.filter(it => compareByCreation(it, cursorPoint) > 0)

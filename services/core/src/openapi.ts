@@ -41,6 +41,7 @@ export const openApiDocument = {
         '/v1/documents': {
             get: {
                 summary: 'List documents, newest last, with cursor pagination',
+                description: 'Returns only non-archived documents by default; `archived=true` returns only archived ones.',
                 parameters: listParameters,
                 responses: {
                     200: {description: 'A page of documents', ...json(ref('DocumentPage'))},
@@ -86,6 +87,7 @@ export const openApiDocument = {
                     200: {description: 'The updated document', ...json(ref('Document'))},
                     400: errorResponse('Validation error'),
                     404: errorResponse('Not found'),
+                    409: errorResponse('Document is archived (DOCUMENT_ARCHIVED)'),
                 },
             },
             delete: {
@@ -93,6 +95,17 @@ export const openApiDocument = {
                 parameters: [idParameter],
                 responses: {
                     204: {description: 'Deleted'}, // no content: the response has no body
+                    404: errorResponse('Not found'),
+                },
+            },
+        },
+        '/v1/documents/{id}/archive': {
+            post: {
+                summary: 'Archive a document',
+                description: 'Safe to retry: archiving again returns the document with its first archivedAt.',
+                parameters: [idParameter],
+                responses: {
+                    200: {description: 'The archived document', ...json(ref('Document'))},
                     404: errorResponse('Not found'),
                 },
             },
@@ -105,13 +118,14 @@ export const openApiDocument = {
             // Written by hand: a document is a TS type, there is no zod schema for responses.
             Document: {
                 type: 'object',
-                required: ['id', 'title', 'content', 'createdAt', 'updatedAt'],
+                required: ['id', 'title', 'content', 'createdAt', 'updatedAt', 'archivedAt'],
                 properties: {
                     id: {type: 'string', format: 'uuid'},
                     title: {type: 'string'},
                     content: {type: 'string'},
                     createdAt: {type: 'string', format: 'date-time'},
                     updatedAt: {type: 'string', format: 'date-time'},
+                    archivedAt: {type: ['string', 'null'], format: 'date-time', description: 'When the document was archived; null if it is not archived'},
                 },
             },
             DocumentPage: {
