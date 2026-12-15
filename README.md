@@ -74,10 +74,11 @@ npm run dev          # http://localhost:3000
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | /health | health check |
-| GET | /v1/documents?search=&limit=&cursor= | list documents, newest last; cursor pagination |
+| GET | /v1/documents?search=&limit=&cursor=&archived= | list documents, newest last; cursor pagination; archived hidden unless `archived=true` |
 | GET | /v1/documents/:id | get a document |
 | POST | /v1/documents | create `{ title, content? }` |
 | PATCH | /v1/documents/:id | update `{ title?, content? }` |
+| POST | /v1/documents/:id/archive | archive a document (idempotent; archived documents are read-only) |
 | DELETE | /v1/documents/:id | delete |
 
 Interactive API docs: http://localhost:3000/docs (OpenAPI document: `/openapi.json`).
@@ -99,6 +100,7 @@ Error format for all endpoints:
 | `VALIDATION_ERROR` | 400 |
 | `INVALID_JSON` | 400 |
 | `NOT_FOUND` | 404 |
+| `DOCUMENT_ARCHIVED` | 409 |
 | `IDEMPOTENCY_KEY_REUSED` | 422 |
 | `INTERNAL_SERVER_ERROR` | 500 |
 
@@ -126,6 +128,11 @@ Copy `.env.example` to `.env`. All variables are validated on startup.
 npm test             # run once
 npm run test:watch   # re-run on file changes
 ```
+
+### Working with coding agents
+`CLAUDE.md` (and `AGENTS.md` for Codex) describes the project for coding agents. `.claude/settings.json` blocks
+reading `.env` and pushing, and a `PostToolUse` hook runs the TypeScript compiler after every edit, so type
+errors go straight back to the agent. `/commit` creates a Conventional Commit from the staged changes.
 
 ## License
 MIT
