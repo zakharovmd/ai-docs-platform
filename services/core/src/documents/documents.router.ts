@@ -49,6 +49,10 @@ export function createDocumentsRouter(service: DocumentsService, idempotencyStor
         return res.status(200).send(service.update(req.params.id, changedInput));
     })
 
+    router.post('/:id/archive', (req, res) => {
+        return res.status(200).json(service.archive(req.params.id))
+    })
+
     router.delete('/:id', (req, res) => {
         service.remove(req.params.id)
         return res.status(204).end()

@@ -12,6 +12,8 @@ export const listDocsQuerySchema = z.object(
         search: z.string({error: 'must be a string'}).optional(),
         limit: z.coerce.number().int().min(1).max(100).default(20),
         cursor: z.string({error: 'must be a string'}).optional(),
+        // z.stringbool, not z.coerce.boolean: the latter turns "false" into true.
+        archived: z.stringbool({error: 'must be true or false'}).default(false),
     },
 )
 
