@@ -1,0 +1,41 @@
+# AGENTS.md
+
+AI Docs Platform: a team document platform built step by step; today only `services/core` exists, an Express 5 + TypeScript REST API for documents with in-memory storage.
+
+## Commands (run from `services/core`)
+
+```bash
+npm run dev          # start with --watch on http://localhost:3000, loads .env if present
+npm test             # vitest run
+npm run typecheck    # tsc, no emit
+```
+
+## Layers
+
+- `*.router.ts`: HTTP only (parse request, set status and headers, call the service).
+- `*.service.ts`: business logic; throws typed errors.
+- `*.repository.ts`: data access behind an interface; currently an in-memory implementation.
+
+## Errors
+
+Throw subclasses of `HttpError` from `src/errors.ts`; never send error responses from handlers. `middleware/error-handler.ts` turns every error into one app-wide format:
+
+```json
+{ "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [{ "field": "title", "message": "..." }] } }
+```
+
+## Validation
+
+Validate bodies and query params with zod schemas from `*.schemas.ts` via `parseBody` (`src/validation.ts`). The same schemas feed `src/openapi.ts`, so update it when a schema or endpoint changes.
+
+Query params arrive as strings: use `z.coerce.number()` for numbers and `z.stringbool()` for booleans (not `z.coerce.boolean()`, which turns `"false"` into `true`).
+
+## Tests
+
+Vitest + supertest in `services/core/test/`, against an app from `createTestApp()` (`test/helpers.ts`), created fresh in `beforeEach`. Run one file with `npx vitest run test/documents.test.ts`, one test with `npx vitest run -t "<name>"`. Write a test only when it checks new behaviour.
+
+## Rules
+
+- Do not add npm dependencies without asking.
+- Commit messages: Conventional Commits in English, e.g. `feat(core): ...`, `feat(core)!: ...` for breaking changes.
+- Never push.
