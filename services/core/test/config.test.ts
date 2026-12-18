@@ -8,6 +8,7 @@ describe('env test', () => {
         expect(config).toMatchObject({
             NODE_ENV: "development",
             PORT: 3000,
+            HOST: "127.0.0.1",
             LOG_LEVEL: "info",
             MAX_FILE_SIZE_BYTES: 10 * 1024 * 1024,
         })
@@ -21,6 +22,15 @@ describe('env test', () => {
 
     it('load PORT correctly', async () => {
         expect(() => loadConfig({PORT: 'abc'})).toThrow(/PORT/)
+    })
+
+    it('accepts HOST as an IPv4 or IPv6 address', async () => {
+        expect(loadConfig({HOST: '0.0.0.0'}).HOST).toBe('0.0.0.0')
+        expect(loadConfig({HOST: '::'}).HOST).toBe('::')
+    })
+
+    it.each(['abc', '999.1.1.1', ''])('rejects invalid HOST %j', async (host) => {
+        expect(() => loadConfig({HOST: host})).toThrow(/HOST/)
     })
 
     it('load CORS_ORIGIN correctly', async () => {
