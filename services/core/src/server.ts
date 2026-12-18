@@ -1,3 +1,4 @@
+import type {AddressInfo} from "node:net";
 import {createApp} from "./app.ts";
 import {createDocumentsService} from "./documents/documents.service.ts";
 import {createInMemoryDocumentsRepository} from "./documents/documents.repository.ts";
@@ -27,10 +28,12 @@ process.on('unhandledRejection', (reason) => {
     process.exit(1);
 });
 
-app.listen(config.PORT, (error) => {
+const server = app.listen(config.PORT, config.HOST, (error) => {
     if (error) {
         logger.fatal({err: error}, 'Fatal error');
         process.exit(1);
     }
-    logger.info(`Listening on port ${config.PORT}`);
-})
+    const {address, port} = server.address() as AddressInfo;
+    const urlHost = address.includes(':') ? `[${address}]` : address;
+    logger.info({host: address, port}, `Listening on http://${urlHost}:${port}`);
+});

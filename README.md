@@ -125,6 +125,7 @@ Copy `.env.example` to `.env`. All variables are validated on startup.
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `3000` | HTTP port |
+| `HOST` | `127.0.0.1` | IP address to listen on. The default keeps the server reachable only from this machine; in Docker set `0.0.0.0`, since `127.0.0.1` inside a container is the container's own loopback |
 | `NODE_ENV` | `development` | `development` \| `test` \| `production` |
 | `LOG_LEVEL` | `info` | pino log level |
 | `CORS_ORIGINS` | `http://localhost:5173` | comma-separated list of origins allowed to call the API from a browser |
