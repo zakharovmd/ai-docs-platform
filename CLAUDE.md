@@ -5,7 +5,7 @@ AI Docs Platform: a team document platform built step by step; today only `servi
 ## Commands (run from `services/core`)
 
 ```bash
-npm run dev          # start with --watch on http://localhost:3000, loads .env if present
+npm run dev          # start with --watch on http://127.0.0.1:3000 (HOST, PORT), loads .env if present
 npm test             # vitest run
 npm run typecheck    # tsc, no emit
 ```
