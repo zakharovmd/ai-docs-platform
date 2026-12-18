@@ -10,6 +10,10 @@ npm test             # vitest run
 npm run typecheck    # tsc, no emit
 ```
 
+## Docker (run from the repository root)
+
+`compose.yaml` runs `core` (built from `services/core/Dockerfile`) and `postgres:18`; ports are published on `127.0.0.1` only. Needs a root `.env` with `POSTGRES_PASSWORD` (see `.env.example`). `docker compose up -d --build` to start, `docker compose down` to stop (`-v` also deletes the `core-files` and `postgres-data` volumes).
+
 ## Layers
 
 - `*.router.ts`: HTTP only (parse request, set status and headers, call the service).
