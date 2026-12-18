@@ -71,6 +71,18 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
+### Running with Docker
+From the repository root:
+```bash
+cp .env.example .env   # then set POSTGRES_PASSWORD
+docker compose up -d --build
+docker compose ps      # core and postgres should be healthy
+```
+`compose.yaml` starts `core` (http://127.0.0.1:3000) and PostgreSQL 18 (`127.0.0.1:5432`). Both ports are published
+on `127.0.0.1` only, so they are reachable from this machine and not from the network. Attached files live in the
+`core-files` volume and database data in `postgres-data`, so both survive recreating the containers; documents are still
+kept in memory and are lost on restart. `docker compose down` keeps the volumes, `docker compose down -v` deletes them.
+
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | /health | health check |
