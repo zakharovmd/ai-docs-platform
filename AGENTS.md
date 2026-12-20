@@ -42,4 +42,5 @@ Vitest + supertest in `services/core/test/`, against an app from `createTestApp(
 
 - Do not add npm dependencies without asking.
 - Commit messages: Conventional Commits in English, e.g. `feat(core): ...`, `feat(core)!: ...` for breaking changes.
-- Never push.
+- Changes reach `main` only through a pull request (squash merge); the PR title becomes the commit message, so write it as a Conventional Commit. Fill in `.github/pull_request_template.md` (What, Why, How to verify).
+- Never push, never force-push, never push to `main`.
